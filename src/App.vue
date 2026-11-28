@@ -11,6 +11,7 @@ import {
   sortByDueDate,
 } from '@/logic/tasks'
 import type { UserInput } from '@/logic/validation'
+import { parseQuickEntry, type ParsedEntry } from '@/logic/parser'
 import type { Task } from '@/types/task'
 
 const tasks = ref<Task[]>([])
@@ -18,6 +19,9 @@ const today = ref(getLocalToday())
 const view = ref<'date' | 'subject'>('date')
 const showCompleted = ref(false)
 const editing = ref<Task | 'new' | null>(null)
+
+const quick = ref('')
+const prefill = ref<ParsedEntry | undefined>()
 
 async function load() {
   today.value = getLocalToday()
@@ -33,6 +37,24 @@ const sorted = computed(() => {
 const groups = computed(() => groupBySubject(sorted.value))
 const subjects = computed(() => [...new Set(tasks.value.map((t) => t.subject))])
 const hiddenCount = computed(() => tasks.value.length - sorted.value.length)
+
+const preview = computed(() => parseQuickEntry(quick.value, today.value, subjects.value))
+const previewText = computed(() =>
+  [preview.value.subject, preview.value.type, preview.value.dueDate, preview.value.title]
+    .filter(Boolean)
+    .join(' · '),
+)
+
+function openNew(entry?: ParsedEntry) {
+  prefill.value = entry
+  editing.value = 'new'
+}
+
+function onQuickAdd() {
+  if (!quick.value.trim()) return
+  openNew(preview.value)
+  quick.value = ''
+}
 
 async function onSave(input: UserInput) {
   if (editing.value && editing.value !== 'new') {
@@ -70,6 +92,18 @@ async function onDelete(task: Task) {
       </label>
     </header>
 
+    <form class="quick" @submit.prevent="onQuickAdd">
+      <input
+        v-model="quick"
+        type="text"
+        maxlength="120"
+        placeholder="Quick add: chemistry hw fri"
+        enterkeyhint="go"
+      />
+      <button type="submit" aria-label="Review and add">→</button>
+    </form>
+    <p class="preview">{{ quick.trim() ? previewText : '' }}</p>
+
     <p v-if="tasks.length === 0" class="empty">
       Nothing due. Tap <strong>+</strong> to add your first task.
     </p>
@@ -106,12 +140,13 @@ async function onDelete(task: Task) {
       </section>
     </template>
 
-    <button class="fab" aria-label="Add task" @click="editing = 'new'">+</button>
+    <button class="fab" aria-label="Add task" @click="openNew()">+</button>
 
     <Teleport to="body">
       <TaskForm
         v-if="editing"
         :task="editing === 'new' ? undefined : editing"
+        :prefill="editing === 'new' ? prefill : undefined"
         :subjects="subjects"
         @save="onSave"
         @cancel="editing = null"
@@ -203,5 +238,37 @@ h1 {
   font-size: 2rem;
   line-height: 1;
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+}
+.quick {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.quick input {
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 1rem;
+}
+.quick button {
+  width: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 1.2rem;
+}
+.preview {
+  min-height: 1.25rem;
+  margin: 0 0 16px;
+  font-size: 0.85rem;
+  line-height: 1.25rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style>
