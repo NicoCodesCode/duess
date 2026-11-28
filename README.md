@@ -17,9 +17,28 @@ Each task has a subject, a title (e.g. "Chemistry homework"), a due date, a type
 - [x] Overdue highlighting
 - [x] Installable PWA that works offline
 - [x] Light and dark mode
-- [ ] Smart quick entry (type a short phrase, get a structured task)
-- [ ] JSON export/import
+- [x] Smart quick entry (type "chem hw fri" and review the prefilled form)
 - [ ] Optional sync across devices (FastAPI backend)
+
+## Quick entry
+
+Type a short phrase in the box at the top and press Enter. Duess works out the subject, type, due date and title, then opens the form prefilled so you can review it before saving. Nothing is saved until you confirm.
+
+| You type                              | You get                                                   |
+| ------------------------------------- | --------------------------------------------------------- |
+| `chem hw fri`                         | Chem, homework, next Friday, "Chem homework"              |
+| `math exam dec 5`                     | Math, exam, December 5, "Math exam"                       |
+| `bio project in 2 weeks`              | Bio, project, 14 days from today, "Bio project"           |
+| `chemistry hw next fri atomic models` | Chemistry, homework, Friday of next week, "Atomic models" |
+
+**How it reads your phrase**
+
+- **Type:** `hw`, `homework`, `assignment`, `exam`, `test`, `quiz`, `project`, `proj`
+- **Date:** `today`, `tomorrow`, `tmr`, a weekday (`fri`, `friday`), `next fri`, `in 3 days`, `in 2 weeks`, `dec 5`, `5 dec`, `12/5` (month/day), or `2026-12-05`
+- **Subject:** if a word matches a subject you've already used (or is a unique prefix of one, like `che` for `Chemistry`), that's the subject. Otherwise it's the first word that isn't a type or a date.
+- **Title:** whatever words are left over. If there are none, it joins the subject and the type like "Chem homework".
+
+A weekday always means its next occurrence, so type `today` if you mean today. Keywords are English only, and multi-word subjects like "computer science" aren't recognized yet.
 
 ## Design: local-first, sync later
 
@@ -50,7 +69,7 @@ Run the tests with `pnpm test:unit`. Service workers only run in production buil
 ## Project structure
 
 - `src/types/`: the `Task` type and allowed task types
-- `src/logic/`: pure functions (validation, sorting, grouping, overdue detection)
+- `src/logic/`: pure functions (validation, sorting, grouping, overdue detection, quick-entry parser)
 - `src/db/`: Dexie database and storage functions
 - `src/components/`: Vue components
 
@@ -58,9 +77,8 @@ Run the tests with `pnpm test:unit`. Service workers only run in production buil
 
 1. ~~Data model, validation, storage, core logic~~
 2. ~~Mobile UI, PWA layer, deployment~~
-3. Smart quick-entry parser
-4. JSON export/import
-5. Sync backend
+3. ~~Smart quick-entry parser~~
+4. Sync backend
 
 ## Contributing
 
