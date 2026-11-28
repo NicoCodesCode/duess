@@ -7,16 +7,17 @@ import {
   type UserInput,
   type ValidationError,
 } from '@/logic/validation'
+import type { ParsedEntry } from '@/logic/parser'
 import { TASK_TYPES, type Task } from '@/types/task'
 
-const props = defineProps<{ task?: Task; subjects: string[] }>()
+const props = defineProps<{ task?: Task; subjects: string[]; prefill?: ParsedEntry }>()
 const emit = defineEmits<{ save: [input: UserInput]; cancel: [] }>()
 
 const form = reactive<UserInput>({
-  subject: props.task?.subject ?? '',
-  title: props.task?.title ?? '',
-  dueDate: props.task?.dueDate ?? getLocalToday(),
-  type: props.task?.type ?? 'homework',
+  subject: props.task?.subject ?? props.prefill?.subject ?? '',
+  title: props.task?.title ?? props.prefill?.title ?? '',
+  dueDate: props.task?.dueDate ?? props.prefill?.dueDate ?? getLocalToday(),
+  type: props.task?.type ?? props.prefill?.type ?? 'homework',
   isCompleted: props.task?.isCompleted ?? false,
 })
 
