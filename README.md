@@ -5,7 +5,7 @@ A small, mobile-first app that helps students keep track of what's due: homework
 **[Live demo](https://nicocodescode.github.io/duess/)**: open it on your phone and use your browser's "Install app" option.
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Duess screenshot" width="300" />
+  <img src="docs/screenshot.png" alt="Duess screenshot" width="450" style="border-radius: 16px;" />
 </p>
 
 ## Features
