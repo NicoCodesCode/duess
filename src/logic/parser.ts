@@ -191,6 +191,30 @@ export function parseQuickEntry(
 
   const tokens = tokenize(text)
 
+  // Claim a known multi-word subject before the single-word pass, so a subject
+  // like "Computer Science" is recognised as a whole wherever it appears.
+  // Longest known subjects are tried first so "Computer Science" wins over
+  // "Computer". Matching is case-insensitive and returns the student's own
+  // spelling; punctuation inside tokens is already stripped by tokenize.
+  let multiWordSubject: string | undefined
+  const multiWordRuns = knownSubjects
+    .map((subject) => ({ subject, words: tokenize(subject) }))
+    .filter((entry) => entry.words.length > 1)
+    .sort((a, b) => b.words.length - a.words.length)
+
+  for (const { subject, words } of multiWordRuns) {
+    for (let start = 0; start + words.length <= tokens.length; start++) {
+      const isMatch = words.every(
+        (word, offset) => tokens[start + offset]!.toLowerCase() === word.toLowerCase(),
+      )
+      if (!isMatch) continue
+      multiWordSubject = subject
+      tokens.splice(start, words.length)
+      break
+    }
+    if (multiWordSubject) break
+  }
+
   for (let i = 0; i < tokens.length; i++) {
     const word = tokens[i]!
 
@@ -212,13 +236,17 @@ export function parseQuickEntry(
     leftover.push(word)
   }
 
-  let subjectIndex = leftover.findIndex((w) => matchKnownSubject(w, knownSubjects))
-  if (subjectIndex === -1 && leftover.length > 0) subjectIndex = 0
+  if (multiWordSubject) {
+    result.subject = multiWordSubject
+  } else {
+    let subjectIndex = leftover.findIndex((w) => matchKnownSubject(w, knownSubjects))
+    if (subjectIndex === -1 && leftover.length > 0) subjectIndex = 0
 
-  if (subjectIndex !== -1) {
-    const word = leftover[subjectIndex]!
-    result.subject = matchKnownSubject(word, knownSubjects) ?? capitalize(word)
-    leftover.splice(subjectIndex, 1)
+    if (subjectIndex !== -1) {
+      const word = leftover[subjectIndex]!
+      result.subject = matchKnownSubject(word, knownSubjects) ?? capitalize(word)
+      leftover.splice(subjectIndex, 1)
+    }
   }
 
   const title = leftover.join(' ')
