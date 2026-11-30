@@ -132,3 +132,46 @@ it('pulls a known-subject word out of the title', () => {
     title: 'Review notes',
   })
 })
+
+describe('multi-word subjects', () => {
+  it('recognises a multi-word subject in the middle', () => {
+    expect(parseQuickEntry('computer science hw fri', TODAY, ['Computer Science', 'Math'])).toEqual({
+      subject: 'Computer Science',
+      type: 'homework',
+      dueDate: '2026-12-04',
+      title: 'Computer Science homework',
+    })
+  })
+
+  it('recognises a multi-word subject at the start', () => {
+    expect(parseQuickEntry('hw fri computer science', TODAY, ['Computer Science', 'Math'])).toEqual({
+      subject: 'Computer Science',
+      type: 'homework',
+      dueDate: '2026-12-04',
+      title: 'Computer Science homework',
+    })
+  })
+
+  it('still recognises a single-word subject', () => {
+    expect(parseQuickEntry('review math notes', TODAY, ['Computer Science', 'Math'])).toEqual({
+      subject: 'Math',
+      title: 'Review notes',
+    })
+  })
+
+  it('prefers the longest known subject on overlap', () => {
+    expect(
+      parseQuickEntry('computer science hw', TODAY, ['Computer', 'Computer Science']).subject,
+    ).toBe('Computer Science')
+  })
+
+  it('claims a subject that contains a keyword before the keyword is read', () => {
+    expect(parseQuickEntry('test prep tomorrow', TODAY, ['Test Prep']).subject).toBe('Test Prep')
+  })
+
+  it('matches multi-word subjects case-insensitively and returns the student spelling', () => {
+    expect(parseQuickEntry('PHYSICAL EDUCATION hw', TODAY, ['Physical Education']).subject).toBe(
+      'Physical Education',
+    )
+  })
+})
