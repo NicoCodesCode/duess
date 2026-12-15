@@ -53,3 +53,14 @@ export function groupBySubject(tasks: Task[]): SubjectGroup[] {
 
   return groups.sort((a, b) => compareText(a.subject, b.subject))
 }
+
+export function getKnownSubjects(tasks: Task[]): string[] {
+  return groupBySubject(tasks).map((group) => {
+    // Prefer the latest spelling. Break timestamp ties by exact spelling, independent of UUID order.
+    const latest = group.tasks.reduce((best, task) => {
+      if (task.lastUpdated === best.lastUpdated) return task.subject < best.subject ? task : best
+      return task.lastUpdated > best.lastUpdated ? task : best
+    })
+    return latest.subject
+  })
+}
