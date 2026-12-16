@@ -5,6 +5,7 @@ import TaskForm from '@/components/TaskForm.vue'
 import { createTask, deleteTask, listTasks, toggleComplete, updateTask } from '@/db/tasks'
 import {
   filterByCompleted,
+  getKnownSubjects,
   getLocalToday,
   groupBySubject,
   isOverdue,
@@ -35,7 +36,7 @@ const sorted = computed(() => {
   return sortByDueDate(visible)
 })
 const groups = computed(() => groupBySubject(sorted.value))
-const subjects = computed(() => [...new Set(tasks.value.map((t) => t.subject))])
+const subjects = computed(() => getKnownSubjects(tasks.value))
 const hiddenCount = computed(() => tasks.value.length - sorted.value.length)
 
 const preview = computed(() => parseQuickEntry(quick.value, today.value, subjects.value))

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   filterByCompleted,
   filterBySubject,
+  getKnownSubjects,
   getLocalToday,
   groupBySubject,
   isOverdue,
@@ -28,6 +29,28 @@ function makeTask(overrides: Partial<Task> = {}): Task {
 
 afterEach(() => {
   vi.useRealTimers()
+})
+
+describe('getKnownSubjects', () => {
+  it('returns no suggestions without tasks', () => {
+    expect(getKnownSubjects([])).toEqual([])
+  })
+
+  it('deduplicates exact and case variants using the latest spelling in either order', () => {
+    const older = makeTask({ subject: 'Chemistry', lastUpdated: '2026-11-18T10:00:00.000Z' })
+    const newer = makeTask({ subject: 'chemistry', lastUpdated: '2026-11-19T10:00:00.000Z' })
+    const tasks = [older, newer, makeTask({ subject: 'Art' }), makeTask({ subject: 'Art' })]
+    expect(getKnownSubjects(tasks)).toEqual(['Art', 'chemistry'])
+    expect(getKnownSubjects([...tasks].reverse())).toEqual(['Art', 'chemistry'])
+    expect(older.subject).toBe('Chemistry')
+  })
+
+  it('breaks equal timestamp ties by exact spelling', () => {
+    const lower = makeTask({ subject: 'math' })
+    const upper = makeTask({ subject: 'Math' })
+    expect(getKnownSubjects([lower, upper])).toEqual(['Math'])
+    expect(getKnownSubjects([upper, lower])).toEqual(['Math'])
+  })
 })
 
 describe('sorting', () => {
