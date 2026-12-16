@@ -36,8 +36,12 @@ pnpm dev
 1. Pick an issue (look for `good first issue`) and comment so nobody duplicates work. For larger changes, open an issue first.
 2. Fork the repo and create a branch.
 3. Make small, focused commits using [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`).
-4. Make sure the tests, lint and build pass.
+4. Make sure the tests, lint and build pass. A CI check runs the same steps on every pull request (lint, tests, including a run in the `Asia/Tokyo` timezone, and the build), and it needs to be green before your PR is merged.
 5. Open a pull request that says what changed and links the issue (`Closes #12`).
+
+## AI-assisted contributions
+
+Using AI tools is fine, but you're responsible for the result. Read and understand the code you submit, test it yourself, and mention in the PR description that a tool helped.
 
 ## Reporting bugs
 
