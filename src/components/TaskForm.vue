@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { onMounted, onUnmounted, reactive, ref } from 'vue'
 import { getLocalToday } from '@/logic/tasks'
 import {
   normalizeInput,
@@ -25,6 +25,13 @@ const errors = ref<ValidationError[]>([])
 const errorFor = (field: keyof UserInput) => errors.value.find((e) => e.field === field)?.message
 
 const label = (type: string) => type.charAt(0).toUpperCase() + type.slice(1)
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') emit('cancel')
+}
+
+onMounted(() => document.addEventListener('keydown', onKeydown))
+onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 
 function submit() {
   const input = normalizeInput({ ...form })
