@@ -16,6 +16,10 @@ const TYPE_WORDS = new Map<string, TaskType>([
   ['quiz', 'exam'],
   ['project', 'project'],
   ['proj', 'project'],
+  ['tarea', 'homework'],
+  ['examen', 'exam'],
+  ['prueba', 'exam'],
+  ['proyecto', 'project'],
 ])
 
 const WEEKDAYS = new Map<string, number>([
@@ -36,6 +40,20 @@ const WEEKDAYS = new Map<string, number>([
   ['friday', 5],
   ['sat', 6],
   ['saturday', 6],
+  ['dom', 0],
+  ['domingo', 0],
+  ['lun', 1],
+  ['lunes', 1],
+  ['mar', 2],
+  ['martes', 2],
+  ['mie', 3],
+  ['miercoles', 3],
+  ['jue', 4],
+  ['jueves', 4],
+  ['vie', 5],
+  ['viernes', 5],
+  ['sab', 6],
+  ['sabado', 6],
 ])
 
 const MONTHS = new Map<string, number>([
@@ -63,6 +81,22 @@ const MONTHS = new Map<string, number>([
   ['november', 11],
   ['dec', 12],
   ['december', 12],
+  ['ene', 1],
+  ['enero', 1],
+  ['febrero', 2],
+  ['marzo', 3],
+  ['abr', 4],
+  ['abril', 4],
+  ['mayo', 5],
+  ['junio', 6],
+  ['julio', 7],
+  ['ago', 8],
+  ['agosto', 8],
+  ['septiembre', 9],
+  ['octubre', 10],
+  ['noviembre', 11],
+  ['dic', 12],
+  ['diciembre', 12],
 ])
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -132,28 +166,26 @@ interface DateMatch {
   consumed: number
 }
 function parseDateAt(tokens: string[], i: number, today: string): DateMatch | undefined {
-  const word = tokens[i]!.toLowerCase()
-  const next = tokens[i + 1]?.toLowerCase()
-  const third = tokens[i + 2]?.toLowerCase()
+  const word = tokens[i]!
+  const next = tokens[i + 1]
+  const third = tokens[i + 2]
 
   if (/^\d{4}-\d{2}-\d{2}$/.test(word)) return { date: word, consumed: 1 }
-  if (word === 'today') return { date: today, consumed: 1 }
-  if (word === 'tomorrow' || word === 'tmr') return { date: addDays(today, 1), consumed: 1 }
+  if (word === 'today' || word === 'hoy') return { date: today, consumed: 1 }
+  if (word === 'tomorrow' || word === 'tmr' || word === 'manana')
+    return { date: addDays(today, 1), consumed: 1 }
 
-  const weekday = WEEKDAYS.get(word)
-  if (weekday !== undefined) return { date: nextWeekday(weekday, today), consumed: 1 }
-
-  if (word === 'next' && next !== undefined) {
+  if ((word === 'next' || word === 'proximo' || word === 'proxima') && next !== undefined) {
     const target = WEEKDAYS.get(next)
     if (target !== undefined) return { date: weekdayNextWeek(target, today), consumed: 2 }
   }
 
-  if (word === 'in' && next !== undefined && /^\d+$/.test(next)) {
+  if ((word === 'in' || word === 'en') && next !== undefined && /^\d+$/.test(next)) {
     const amount = Number(next)
-    if (third === 'day' || third === 'days') {
+    if (third === 'day' || third === 'days' || third === 'dia' || third === 'dias') {
       return { date: addDays(today, amount), consumed: 3 }
     }
-    if (third === 'week' || third === 'weeks') {
+    if (third === 'week' || third === 'weeks' || third === 'semana' || third === 'semanas') {
       return { date: addDays(today, amount * 7), consumed: 3 }
     }
   }
@@ -168,14 +200,19 @@ function parseDateAt(tokens: string[], i: number, today: string): DateMatch | un
   const dayAfter = next !== undefined ? parseDay(next) : undefined
   if (month !== undefined && dayAfter !== undefined) {
     const date = monthDayToIso(month, dayAfter, today)
-    if (date) return { date, consumed: 2 }
+    // With a day, "mar" means March. On its own it means martes (Tuesday).
+    return date ? { date, consumed: 2 } : undefined
   }
 
+  const weekday = WEEKDAYS.get(word)
+  if (weekday !== undefined) return { date: nextWeekday(weekday, today), consumed: 1 }
+
   const dayFirst = parseDay(word)
-  const monthAfter = next !== undefined ? MONTHS.get(next) : undefined
+  const monthWord = next === 'de' ? third : next
+  const monthAfter = monthWord !== undefined ? MONTHS.get(monthWord) : undefined
   if (dayFirst !== undefined && monthAfter !== undefined) {
     const date = monthDayToIso(monthAfter, dayFirst, today)
-    if (date) return { date, consumed: 2 }
+    if (date) return { date, consumed: next === 'de' ? 3 : 2 }
   }
 
   return undefined
@@ -190,18 +227,20 @@ export function parseQuickEntry(
   const leftover: string[] = []
 
   const tokens = tokenize(text)
+  // Fold only lookup keys; subject and title words keep their spelling.
+  const keys = tokens.map((token) => token.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''))
 
   for (let i = 0; i < tokens.length; i++) {
     const word = tokens[i]!
 
-    const type = TYPE_WORDS.get(word.toLowerCase())
+    const type = TYPE_WORDS.get(keys[i]!)
     if (type && !result.type) {
       result.type = type
       continue
     }
 
     if (!result.dueDate) {
-      const match = parseDateAt(tokens, i, today)
+      const match = parseDateAt(keys, i, today)
       if (match) {
         result.dueDate = match.date
         i += match.consumed - 1

@@ -132,3 +132,60 @@ it('pulls a known-subject word out of the title', () => {
     title: 'Review notes',
   })
 })
+
+describe('Spanish quick entry', () => {
+  it.each([
+    ['tarea', 'homework'],
+    ['examen', 'exam'],
+    ['prueba', 'exam'],
+    ['quiz', 'exam'],
+    ['proyecto', 'project'],
+  ])('recognizes %s alongside an English weekday', (word, type) => {
+    expect(parseQuickEntry(`art ${word} fri`, TODAY)).toMatchObject({ type, dueDate: '2026-12-04' })
+  })
+
+  it('preserves accents in subjects and titles', () => {
+    expect(parseQuickEntry('biología teoría celular hw MAÑANA', TODAY)).toEqual({
+      subject: 'Biología',
+      title: 'Teoría celular',
+      type: 'homework',
+      dueDate: '2026-11-28',
+    })
+  })
+
+  it.each([
+    ['hoy', WED],
+    ['manana', '2026-12-03'],
+    ['próximo lunes', '2026-12-07'],
+    ['proximo fri', '2026-12-11'],
+    ['en 3 días', '2026-12-05'],
+    ['en 1 dia', '2026-12-03'],
+    ['en 2 semanas', '2026-12-16'],
+    ['en 1 semana', '2026-12-09'],
+    ['5 dic', '2026-12-05'],
+    ['5 de diciembre', '2026-12-05'],
+    ['diciembre 5', '2026-12-05'],
+    ['mar 5', '2027-03-05'],
+    ['5 mar', '2027-03-05'],
+    ['mar', '2026-12-08'],
+  ])('consumes all of "%s" as a date', (phrase, dueDate) => {
+    expect(parseQuickEntry(`art hw ${phrase} repaso`, WED)).toMatchObject({
+      dueDate,
+      title: 'Repaso',
+    })
+  })
+
+  it.each([
+    ['lunes', 'lun', '2026-11-30'],
+    ['martes', 'mar', '2026-12-01'],
+    ['miércoles', 'mie', '2026-12-02'],
+    ['jueves', 'jue', '2026-12-03'],
+    ['viernes', 'vie', '2026-12-04'],
+    ['sábado', 'sab', '2026-11-28'],
+    ['domingo', 'dom', '2026-11-29'],
+  ])('matches %s and %s', (weekday, short, expected) => {
+    for (const word of [weekday, short]) {
+      expect(parseQuickEntry(`calculus tarea ${word}`, TODAY).dueDate).toBe(expected)
+    }
+  })
+})

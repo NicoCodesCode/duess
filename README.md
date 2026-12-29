@@ -38,7 +38,12 @@ Type a short phrase in the box at the top and press Enter. Duess works out the s
 - **Subject:** if a word matches a subject you've already used (or is a unique prefix of one, like `che` for `Chemistry`), that's the subject. Otherwise it's the first word that isn't a type or a date.
 - **Title:** whatever words are left over. If there are none, it joins the subject and the type like "Chem homework".
 
-A weekday always means its next occurrence, so type `today` if you mean today. Keywords are English only, and multi-word subjects like "computer science" aren't recognized yet.
+A weekday always means its next occurrence, so type `today` if you mean today. Multi-word subjects like "computer science" aren't recognized yet.
+
+Spanish and English keywords can be mixed. Try `calculus tarea lunes`, `biología exam mañana` or `art proyecto 5 de diciembre`. Accents are optional for keywords, but subjects and titles keep their accents.
+
+- **Type:** `tarea` (homework), `examen`, `prueba`, `quiz` (exam), `proyecto` (project)
+- **Date:** `hoy`, `mañana`, weekdays (`lunes`, `mié`, `vie`), `próximo lunes`, `en 3 días`, `en 2 semanas`, `5 dic`, `5 de diciembre` or `diciembre 5`. By itself `mar` means Tuesday; `mar 5` and `5 mar` mean March 5.
 
 ## Design: local-first, sync later
 
